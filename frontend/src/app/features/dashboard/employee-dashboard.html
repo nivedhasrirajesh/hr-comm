@@ -1,0 +1,110 @@
+<app-state [loading]="loader.loading()" [hasData]="!!loader.data()" [error]="loader.error()" (retry)="loader.reload()">
+  @if (loader.data(); as data) {
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <app-summary-card label="Holidays" icon="calendar_month" link="/calendar" [value]="data.holidayCount"
+          [note]="data.holidays.length ? 'Next: ' + data.holidays[0].name + ', ' + (data.holidays[0].date | date: 'd MMM') : 'No upcoming holidays'" />
+      </div>
+      <div class="col-12 col-md-4">
+        <app-summary-card label="Events" icon="event" link="/events" [value]="data.eventCount"
+          [note]="data.events.length ? 'Next: ' + data.events[0].title : 'No upcoming events'" />
+      </div>
+      <div class="col-12 col-md-4">
+        <app-summary-card label="Announcements" icon="campaign" link="/announcements" [value]="data.announcementCount"
+          [note]="data.announcements.length ? 'Latest: ' + data.announcements[0].title : 'No active announcements'" />
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-8 stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>Upcoming events</h2>
+            <a class="plain-link small" routerLink="/events">All events</a>
+          </div>
+          <ul class="rows">
+            @for (event of data.events; track event.id) {
+              <li class="event">
+                <app-date-block [date]="event.startAt" />
+                <div class="wrap">
+                  <h3>{{ event.title }}</h3>
+                  <p class="muted small">{{ event.startAt | date: 'HH:mm' }} at {{ event.venue }}</p>
+                </div>
+              </li>
+            } @empty {
+              <li class="muted">No events are planned right now.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Announcements</h2>
+            <a class="plain-link small" routerLink="/announcements">All announcements</a>
+          </div>
+          <ul class="rows">
+            @for (item of data.announcements; track item.id) {
+              <li class="wrap">
+                <h3>{{ item.title }}</h3>
+                <p class="muted clamp">{{ item.content }}</p>
+              </li>
+            } @empty {
+              <li class="muted">There are no active announcements.</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <div class="col-12 col-lg-4 stack">
+        <section class="thought">
+          <h2>Thought for the day</h2>
+          @if (data.thought; as thought) {
+            <blockquote class="wrap">{{ thought.content }}</blockquote>
+            @if (thought.author) { <p>{{ thought.author }}</p> }
+          } @else {
+            <blockquote>HR has not added a thought yet.</blockquote>
+          }
+        </section>
+
+        <app-my-notes-card />
+
+        @if (isManager()) {
+          <section class="card">
+            <h2>Team resignations</h2>
+            <p class="muted gap">
+              @switch (data.pendingTeamRequests) {
+                @case (0) { No request is waiting for you. }
+                @case (1) { 1 request is waiting for your review. }
+                @default { {{ data.pendingTeamRequests }} requests are waiting for your review. }
+              }
+            </p>
+            <a class="plain-link" routerLink="/resignation">Open requests</a>
+          </section>
+        }
+
+        @if (!isManager() || data.resignation) {
+          <section class="card">
+            <h2>Resignation status</h2>
+            @if (data.resignation; as resignation) {
+              <p class="gap"><app-status [label]="resignationStatus[resignation.status]" /></p>
+              <p class="muted gap">Last working day: {{ resignation.lastWorkingDay | date: 'd MMMM y' }}</p>
+              <a class="plain-link" routerLink="/resignation" [queryParams]="{ view: 'own' }">See the details</a>
+            } @else {
+              <p class="muted gap">You have no resignation request.</p>
+              <a class="plain-link" routerLink="/resignation">Open the resignation page</a>
+            }
+          </section>
+        }
+
+        <section class="card">
+          <h2>Ask the HR assistant</h2>
+          <p class="muted small gap">Leave, attendance, notice period, holidays and more.</p>
+          <form (ngSubmit)="ask()">
+            <input name="question" [(ngModel)]="question" maxlength="500" aria-label="Your question" placeholder="Type a question" autocomplete="off">
+            <button matIconButton type="submit" aria-label="Ask"><mat-icon>send</mat-icon></button>
+          </form>
+        </section>
+      </div>
+    </div>
+  }
+</app-state>

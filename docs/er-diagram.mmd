@@ -1,0 +1,115 @@
+erDiagram
+    roles ||--o{ users : "is assigned to"
+    departments ||--o{ users : contains
+    users |o--o{ users : manages
+    users ||--o{ resignations : submits
+    resignations ||--o{ approval_history : has
+    resignations ||--o| offboardings : ends
+    users ||--o{ approval_history : decides
+    users ||--o{ events : creates
+    users ||--o{ announcements : creates
+    users ||--o{ notifications : receives
+    users ||--o{ chat_history : asks
+    users ||--o{ calendar_notes : writes
+
+    roles {
+        bigint id PK
+        varchar name UK
+        varchar description
+    }
+    departments {
+        bigint id PK
+        varchar name UK
+    }
+    users {
+        bigint id PK
+        varchar employee_code UK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar designation
+        date joining_date
+        bigint role_id FK
+        bigint department_id FK
+        bigint manager_id FK
+        boolean active
+        int token_version
+    }
+    holidays {
+        bigint id PK
+        varchar name
+        date holiday_date
+        varchar type
+        varchar description
+        boolean published
+    }
+    events {
+        bigint id PK
+        varchar title
+        varchar description
+        varchar venue
+        datetime start_at
+        datetime end_at
+        bigint created_by FK
+    }
+    announcements {
+        bigint id PK
+        varchar title
+        varchar content
+        date start_date
+        date end_date
+        boolean notified
+        bigint created_by FK
+    }
+    daily_thoughts {
+        bigint id PK
+        varchar content
+        varchar author
+        date thought_date UK
+    }
+    resignations {
+        bigint id PK
+        bigint employee_id FK
+        varchar reason
+        date resignation_date
+        date last_working_day
+        varchar status
+    }
+    approval_history {
+        bigint id PK
+        bigint resignation_id FK
+        bigint approver_id FK
+        varchar stage
+        varchar decision
+        varchar comments
+        datetime created_at
+    }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        varchar type
+        varchar title
+        varchar message
+        varchar link
+        boolean is_read
+    }
+    calendar_notes {
+        bigint id PK
+        bigint user_id FK
+        varchar title
+        varchar details
+        date note_date
+        time note_time
+        varchar color
+        boolean reminded
+    }
+    offboardings {
+        bigint id PK
+        bigint resignation_id FK
+    }
+    chat_history {
+        bigint id PK
+        bigint user_id FK
+        varchar question
+        varchar answer
+    }

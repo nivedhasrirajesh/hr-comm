@@ -1,0 +1,47 @@
+<app-page-header heading="Employees" text="Accounts, roles and reporting lines.">
+  <button matButton="filled" type="button" [disabled]="!loader.data()" (click)="edit()"><mat-icon>person_add</mat-icon>Add employee</button>
+</app-page-header>
+
+<app-state [loading]="loader.loading()" [hasData]="!!loader.data()" [error]="loader.error()" (retry)="loader.reload()">
+  <section class="card">
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search by name, ID, email or department</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      </mat-form-field>
+      <mat-form-field class="role" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Role</mat-label>
+        <mat-select [value]="role()" (selectionChange)="role.set($event.value)">
+          <mat-option value="">All roles</mat-option>
+          @for (item of loader.data()?.roles; track item.name) {
+            <mat-option [value]="item.name">{{ roleLabels[item.name] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <app-state [empty]="users().length === 0" emptyIcon="person_search" emptyText="No employee matches these filters.">
+      <table>
+        <thead>
+          <tr><th scope="col">Employee</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Manager</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td class="person">
+                <strong>{{ user.fullName }}</strong>
+                <span class="muted small">{{ user.employeeCode }}, {{ user.email }}</span>
+              </td>
+              <td data-label="Department"><span>{{ user.departmentName }}<br><span class="muted small">{{ user.designation }}</span></span></td>
+              <td data-label="Role">{{ roleLabels[user.role] }}</td>
+              <td data-label="Manager">{{ user.managerName ?? 'None' }}</td>
+              <td data-label="Status"><app-status [label]="user.active ? active : inactive" /></td>
+              <td class="action"><app-item-actions [name]="user.fullName" [canDelete]="false" (edit)="edit(user)" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-state>
+  </section>
+</app-state>

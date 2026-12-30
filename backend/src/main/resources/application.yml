@@ -1,0 +1,56 @@
+# Every secret comes from an environment variable. Never write a real one here.
+spring:
+  application:
+    name: hr-communication
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/hr_communication?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:hrapp}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints.web.exposure.include: health
+  health.mail.enabled: false
+
+app:
+  jwt:
+    # At least 32 characters. When empty, a random key is made at each start.
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@hrcomm.example}
+  ai:
+    # local = answers straight from hr-policies.json, no external service.
+    # openai, gemini or ollama = the same approved text, phrased by a model.
+    provider: ${AI_PROVIDER:local}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:}
+    base-url: ${AI_BASE_URL:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

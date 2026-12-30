@@ -1,0 +1,62 @@
+<div class="bar">
+  <h2 aria-live="polite">{{ view() === 'month' ? (monthStart() | date: 'MMMM y') : year() }}</h2>
+  <button matIconButton type="button" [attr.aria-label]="'Previous ' + view()" (click)="move(-1)"><mat-icon>chevron_left</mat-icon></button>
+  <button matIconButton type="button" [attr.aria-label]="'Next ' + view()" (click)="move(1)"><mat-icon>chevron_right</mat-icon></button>
+  <button matIconButton type="button" aria-label="Go to today" (click)="goToToday()"><mat-icon>today</mat-icon></button>
+  <mat-button-toggle-group hideSingleSelectionIndicator [value]="view()" (change)="view.set($event.value)" aria-label="Calendar view">
+    <mat-button-toggle value="month">Month</mat-button-toggle>
+    <mat-button-toggle value="year">Year</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (view() === 'month') {
+  <div class="grid">
+    @for (weekday of weekdays; track weekday) { <span class="weekday">{{ weekday }}</span> }
+    @for (cell of cells(); track $index) {
+      @if (cell) {
+        <button type="button" class="cell" [class]="cell.holiday" [class.today]="cell.date === today" [class.weekend]="$index % 7 > 4"
+                [class.selected]="cell.date === selected()" [attr.aria-pressed]="cell.date === selected()"
+                [attr.aria-label]="(cell.date | date: 'd MMMM y') + (cell.label ? ': ' + cell.label : '')" (click)="selected.set(cell.date)">
+          <span class="number">{{ cell.number }}</span>
+          <span class="chips">
+            @for (chip of cell.chips; track $index) { <span class="chip" [class]="chip.style">{{ chip.text }}</span> }
+            @if (cell.hidden) { <span class="more">+{{ cell.hidden }} more</span> }
+          </span>
+        </button>
+      } @else {
+        <span></span>
+      }
+    }
+  </div>
+} @else {
+  <div class="year">
+    @for (item of months(); track item.month) {
+      <section>
+        <button type="button" class="month-name" (click)="openMonth(item.month)">{{ item.start | date: 'MMMM' }}</button>
+        <div class="mini">
+          @for (cell of item.cells; track $index) {
+            @if (!cell) {
+              <span></span>
+            } @else if (cell.chips.length) {
+              <button type="button" [class]="cell.holiday || 'personal'" [class.selected]="cell.date === selected()" [title]="cell.label"
+                      [attr.aria-label]="(cell.date | date: 'd MMMM y') + ': ' + cell.label" (click)="selected.set(cell.date)">{{ cell.number }}</button>
+            } @else {
+              <span [class.now]="cell.date === today">{{ cell.number }}</span>
+            }
+          }
+        </div>
+      </section>
+    }
+  </div>
+}
+
+<p class="legend small muted">
+  <span><i class="public"></i>Public holiday</span>
+  <span><i class="optional"></i>Optional holiday</span>
+  @if (view() === 'month') {
+    <span><i class="event"></i>Event</span>
+    <span><i class="note-BLUE"></i><i class="note-PINK"></i>Your notes</span>
+  } @else {
+    <span><i class="personal"></i>Event or your note</span>
+  }
+</p>

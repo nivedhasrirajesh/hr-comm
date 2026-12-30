@@ -1,0 +1,62 @@
+# Start everything with: docker compose up --build
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: hr_communication
+      MYSQL_USER: hrapp
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # TCP on purpose: the temporary server of the first start only listens on a socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u hrapp -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/hr_communication?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: hrapp
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8095}
+      MAIL_ENABLED: "true"
+      SMTP_HOST: ${SMTP_HOST:-mail}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      TZ: ${TZ:-UTC}
+    # Lets the backend reach a program on this computer, such as Ollama.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8095:80"
+
+  # Catches every email of the demonstration. Nothing leaves this computer.
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db-data:

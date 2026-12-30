@@ -1,0 +1,49 @@
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+
+<mat-sidenav-container>
+  <mat-sidenav #sidenav [mode]="isSmall() ? 'over' : 'side'" [opened]="!isSmall()" [disableClose]="!isSmall()">
+    <a class="brand" routerLink="/dashboard"><app-logo /></a>
+    <nav aria-label="Main">
+      @for (item of navItems(); track item.label) {
+        <a [routerLink]="item.link" routerLinkActive="active" ariaCurrentWhenActive="page"
+           (click)="isSmall() && sidenav.close()">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <header>
+      @if (isSmall()) {
+        <button matIconButton type="button" aria-label="Open the menu" (click)="sidenav.open()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <app-logo [compact]="true" />
+      }
+      <span class="spacer"></span>
+      <app-notification-bell />
+      <button class="profile" type="button" [matMenuTriggerFor]="profileMenu" aria-label="Open your account menu">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="who">
+          <strong>{{ user()?.fullName }}</strong>
+          <span>{{ user() ? roleLabels[user()!.role] : '' }}</span>
+        </span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <mat-menu #profileMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="changePassword()">
+          <mat-icon>lock</mat-icon><span>Change password</span>
+        </button>
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon><span>Sign out</span>
+        </button>
+      </mat-menu>
+    </header>
+
+    <main #main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,60 @@
+:host { display: block; height: 100dvh; }
+
+.skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  background: var(--brand); color: #fff; padding: .6rem 1rem; border-radius: 8px;
+  &:focus { top: 1rem; }
+}
+
+mat-sidenav-container { height: 100%; background: var(--page); }
+
+mat-sidenav {
+  width: 248px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.brand { display: flex; align-items: center; height: 68px; padding: 0 1.25rem; text-decoration: none; color: var(--ink); }
+
+nav {
+  display: grid; gap: 2px; padding: .5rem .75rem;
+  a {
+    display: flex; align-items: center; gap: .75rem;
+    min-height: 44px; padding: 0 .75rem; border-radius: 9px;
+    color: var(--ink-soft); font-weight: 550; text-decoration: none;
+    transition: background-color .15s, color .15s;
+    &:hover { background: var(--page); color: var(--ink); }
+    &.active { background: var(--brand-tint); color: var(--brand-dark); font-weight: 650; }
+    &:focus-visible { outline-offset: -2px; }
+  }
+}
+
+mat-sidenav-content { display: flex; flex-direction: column; }
+
+header {
+  position: sticky; top: 0; z-index: 5; flex-shrink: 0;
+  display: flex; align-items: center; gap: .5rem;
+  height: 68px; padding: 0 1.5rem;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.spacer { flex: 1; }
+
+.profile {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .3rem .4rem; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; text-align: left;
+  &:hover { background: var(--page); }
+}
+.avatar {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--brand); color: #fff; font-size: .875rem; font-weight: 650;
+}
+.who { display: grid; line-height: 1.25; font-size: .9375rem; span { color: var(--ink-soft); font-size: .8125rem; } }
+
+main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 2rem 1.5rem 3rem; outline: none; }
+
+@media (max-width: 767px) {
+  header { padding: 0 .75rem; height: 60px; }
+  .who, .profile > mat-icon { display: none; }
+  main { padding: 1.25rem 1rem 2.5rem; }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "topic": "Leave policy",
+    "keywords": ["leave", "leaves", "vacation", "sick", "casual leave", "annual leave", "time off", "day off", "carry forward", "maternity", "paternity"],
+    "answer": "Full-time employees receive 18 days of annual leave, 10 days of sick leave and 6 days of casual leave each calendar year. Ask your manager for planned leave at least 5 working days in advance. Up to 6 unused annual leave days can be carried forward to the next year. For parental or other special leave, contact the HR team."
+  },
+  {
+    "topic": "Notice period",
+    "keywords": ["notice", "notice period", "last working day", "how long after resigning"],
+    "answer": "The standard notice period is 30 calendar days, counted from your resignation date. The last working day you propose is confirmed after your manager and HR have reviewed the request."
+  },
+  {
+    "topic": "Attendance policy",
+    "keywords": ["attendance", "working hours", "work hours", "office hours", "office timing", "office timings", "late", "remote", "work from home", "wfh", "absent"],
+    "answer": "Standard working hours are 9:00 to 18:00, Monday to Friday, with a one-hour lunch break. Flexible arrival is allowed until 10:00. If you will be late or absent, tell your manager before 10:00. Teams may agree on up to two remote days each week."
+  },
+  {
+    "topic": "Resignation process",
+    "keywords": ["resign", "resigning", "resignation", "quit", "leave the company", "leaving the company", "exit process"],
+    "answer": "Open the Resignation page, enter your reason, resignation date and proposed last working day, then submit the form. Your manager reviews the request first and HR reviews it next. You can follow every step and read the comments on the same page."
+  },
+  {
+    "topic": "HR contact",
+    "keywords": ["contact", "contact hr", "hr team", "hr desk", "hr email", "reach hr", "talk to hr"],
+    "answer": "You can reach the HR team at hr@hrcomm.example or visit the HR desk, Monday to Friday between 9:00 and 17:00."
+  },
+  {
+    "topic": "Password help",
+    "keywords": ["password", "login", "log in", "sign in", "locked out"],
+    "answer": "To change your password, open the menu under your name and choose Change password. If you cannot sign in, use the Forgot password link on the sign-in page and an HR administrator will reset it for you."
+  }
+]

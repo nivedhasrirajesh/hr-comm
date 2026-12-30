@@ -1,0 +1,86 @@
+<app-page-header heading="Calendar" text="Holidays, events and your own notes. Your notes are private.">
+  @if (isHr()) {
+    <button matButton="outlined" type="button" (click)="editHoliday()"><mat-icon>add</mat-icon>Add holiday</button>
+  }
+</app-page-header>
+
+<app-state [loading]="loader.loading()" [hasData]="!!loader.data()" [error]="loader.error()" (retry)="loader.reload()">
+  <div class="layout">
+    <app-calendar-view class="card" [entries]="entries()" [(year)]="year" [(selected)]="selected" />
+
+    <section class="card day">
+      <div aria-live="polite">
+        <p class="muted small">{{ selected() === today ? 'Today' : (selected() | date: 'EEEE') }}</p>
+        <h2>{{ selected() | date: 'd MMMM y' }}</h2>
+      </div>
+      <button matButton="filled" type="button" (click)="editNote()"><mat-icon>edit_note</mat-icon>Add note</button>
+
+      @if (dayIsEmpty()) {
+        <p class="muted">Nothing on this day yet.</p>
+      } @else {
+        <ul>
+          @for (holiday of day().holidays; track holiday.id) {
+            <li class="entry" [class]="holiday.type === 'OPTIONAL' ? 'optional' : 'public'">
+              <div class="wrap">
+                <h3>{{ holiday.name }}</h3>
+                <p class="small muted">{{ types[holiday.type].text }} holiday{{ holiday.published ? '' : ' (draft)' }}</p>
+                @if (holiday.description) { <p class="small prose">{{ holiday.description }}</p> }
+              </div>
+            </li>
+          }
+          @for (event of day().events; track event.id) {
+            <li class="entry event">
+              <div class="wrap">
+                <h3>{{ event.title }}</h3>
+                <p class="small muted">{{ event.startAt | date: 'd MMM, HH:mm' }} at {{ event.venue }}</p>
+                <a class="plain-link small" routerLink="/events">Open events</a>
+              </div>
+            </li>
+          }
+          @for (note of day().notes; track note.id) {
+            <li class="entry" [class]="'note-' + note.color">
+              <div class="wrap">
+                <h3>{{ note.title }}</h3>
+                <p class="small muted">{{ note.time ? note.time.slice(0, 5) + ', your note' : 'Your note' }}</p>
+                @if (note.details) { <p class="small prose">{{ note.details }}</p> }
+              </div>
+              <app-item-actions [name]="note.title" (edit)="editNote(note)" (remove)="removeNote(note)" />
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="card holidays">
+      <div class="head">
+        <h2>Holidays in {{ year() }}</h2>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Search holidays</mat-label>
+          <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+          <input matInput type="search" [ngModel]="search()" (ngModelChange)="search.set($event)">
+        </mat-form-field>
+      </div>
+      <app-state [empty]="filtered().length === 0" emptyIcon="event_busy"
+                 [emptyText]="search().trim() ? 'No holiday in ' + year() + ' matches your search.' : 'No holidays have been published for ' + year() + '.'">
+        <ul class="rows">
+          @for (holiday of filtered(); track holiday.id) {
+            <li>
+              <app-date-block [date]="holiday.date" />
+              <div class="wrap text">
+                <h3>{{ holiday.name }}</h3>
+                <span class="chips">
+                  <app-status [label]="types[holiday.type]" />
+                  @if (!holiday.published) { <app-status [label]="draft" /> }
+                </span>
+                @if (holiday.description) { <p class="muted small prose">{{ holiday.description }}</p> }
+              </div>
+              @if (isHr()) {
+                <app-item-actions [name]="holiday.name" (edit)="editHoliday(holiday)" (remove)="removeHoliday(holiday)" />
+              }
+            </li>
+          }
+        </ul>
+      </app-state>
+    </section>
+  </div>
+</app-state>

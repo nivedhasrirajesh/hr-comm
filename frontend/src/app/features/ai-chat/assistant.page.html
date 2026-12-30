@@ -1,0 +1,35 @@
+<app-page-header heading="AI assistant" text="Answers common questions from approved HR information. It cannot make HR decisions or approve requests." />
+
+<section class="card">
+  <div #log class="log" role="log" aria-label="Conversation" tabindex="0">
+    @for (message of messages(); track $index) {
+      <div class="message" [class]="message.from">
+        <span class="visually-hidden">{{ message.from === 'user' ? 'You' : 'Assistant' }}:</span>
+        <p>{{ message.text }}</p>
+        @if (message.sources?.length) { <small>Source: {{ message.sources!.join(', ') }}</small> }
+      </div>
+    } @empty {
+      @if (!waiting()) {
+        <div class="welcome">
+          <mat-icon aria-hidden="true">forum</mat-icon>
+          <h2>What would you like to know?</h2>
+          <p class="muted">Pick a question below or type your own.</p>
+        </div>
+      }
+    }
+    @if (waiting() && messages().length) {
+      <div class="message assistant typing" role="status"><span class="visually-hidden">The assistant is answering</span><i></i><i></i><i></i></div>
+    }
+  </div>
+
+  <div class="suggestions">
+    @for (suggestion of suggestions; track suggestion) {
+      <button matButton="outlined" type="button" [disabled]="waiting()" (click)="ask(suggestion)">{{ suggestion }}</button>
+    }
+  </div>
+
+  <form (ngSubmit)="send()">
+    <input name="question" [(ngModel)]="question" maxlength="500" placeholder="Type your question" aria-label="Your question" autocomplete="off">
+    <button matIconButton type="submit" aria-label="Send" [disabled]="waiting()"><mat-icon>send</mat-icon></button>
+  </form>
+</section>

@@ -1,0 +1,141 @@
+@use '@angular/material' as mat;
+
+/* ---------- Design tokens: change the look of the whole portal here ---------- */
+:root {
+  --ink: #17211f;
+  --ink-soft: #55625f;
+  --line: #dde4e2;
+  --page: #f3f6f5;
+  --surface: #ffffff;
+  --brand: #0f5b57;
+  --brand-dark: #0a413e;
+  --brand-tint: #e3efed;
+  --accent: #f2b84b;
+  --radius: 12px;
+
+  --good: #1c6b3a;
+  --good-tint: #e2f3e8;
+  --warn: #7a4f00;
+  --warn-tint: #fdf0d5;
+  --bad: #a52a21;
+  --bad-tint: #fbe7e5;
+  --neutral-tint: #e9eeed;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$cyan-palette, tertiary: mat.$yellow-palette),
+    typography: 'Hanken Grotesk Variable, system-ui, sans-serif',
+    density: 0,
+  ));
+  @include mat.theme-overrides((
+    primary: #0f5b57,
+    on-primary: #ffffff,
+    primary-container: #e3efed,
+    on-primary-container: #0a413e,
+    secondary-container: #e3efed,
+    on-secondary-container: #0a413e,
+    surface: #ffffff,
+    background: #f3f6f5,
+    on-surface: #17211f,
+    on-surface-variant: #55625f,
+    surface-container: #ffffff,
+    surface-container-high: #ffffff,
+    outline: #82908d,
+    outline-variant: #dde4e2,
+    error: #a52a21,
+  ));
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.5 'Hanken Grotesk Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.125rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.005em; }
+h3 { font-size: 1rem; font-weight: 650; line-height: 1.4; }
+a { color: var(--brand); text-underline-offset: 3px; }
+button { font: inherit; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.material-icons-outlined { overflow: hidden; flex-shrink: 0; }
+
+/* ---------- Shared building blocks ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.muted { color: var(--ink-soft); }
+.small { font-size: .875rem; }
+.stack { display: grid; gap: 1rem; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.rows > li { padding: .9rem 0; border-top: 1px solid var(--line); }
+.rows > li:first-child { border-top: 0; padding-top: 0; }
+.rows > li:last-child { padding-bottom: 0; }
+.prose { white-space: pre-line; overflow-wrap: anywhere; max-width: 70ch; }
+.wrap { overflow-wrap: anywhere; min-width: 0; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.plain-link { text-decoration: none; font-weight: 600; white-space: nowrap; }
+.plain-link:hover { text-decoration: underline; }
+.danger-text { color: var(--bad) !important; }
+
+/* Colours of private notes: a strong and a light tone each. */
+.note-BLUE { --note: #1f5596; --note-tint: #e4eefa; }
+.note-PURPLE { --note: #65419a; --note-tint: #efe8f9; }
+.note-PINK { --note: #a02f63; --note-tint: #fbe6ef; }
+.note-GREEN { --note: #1c6b3a; --note-tint: #e2f3e8; }
+.note-GREY { --note: #46524f; --note-tint: #e9eeed; }
+
+/* ---------- Forms ---------- */
+.form-grid { display: grid; gap: .35rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid > .full { grid-column: 1 / -1; }
+.form-error {
+  grid-column: 1 / -1;
+  background: var(--bad-tint);
+  color: var(--bad);
+  border-radius: 8px;
+  padding: .65rem .85rem;
+  margin-bottom: .75rem;
+  font-size: .9375rem;
+}
+.mat-mdc-form-field { width: 100%; }
+.mat-mdc-dialog-content.form-grid { display: grid; }
+.mat-mdc-dialog-panel { --mat-dialog-container-max-width: 720px; }
+.mat-mdc-dialog-content.form-content { padding-top: .5rem; }
+.mat-mdc-dialog-actions { padding: .5rem 1.5rem 1.25rem; }
+@media (max-width: 575px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.snack-error { --mat-snack-bar-container-color: #7d1f18; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.notification-menu.mat-mdc-menu-panel { width: 380px; max-width: calc(100vw - 1.5rem); max-height: min(560px, 75vh); }
+
+/* Bootstrap adds its grid only, so the two spacing helpers that the pages use are here. */
+.mb-3 { margin-bottom: 1rem; }

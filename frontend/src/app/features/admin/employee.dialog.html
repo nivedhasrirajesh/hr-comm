@@ -1,0 +1,73 @@
+<h2 mat-dialog-title>{{ user ? 'Edit employee' : 'Add employee' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+  <mat-dialog-content class="form-content form-grid">
+    @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    <mat-form-field appearance="outline">
+      <mat-label>Full name</mat-label>
+      <input matInput formControlName="fullName">
+      <mat-error>{{ fieldError(form.controls.fullName) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Employee ID</mat-label>
+      <input matInput formControlName="employeeCode">
+      <mat-error>{{ fieldError(form.controls.employeeCode) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email">
+      <mat-error>{{ fieldError(form.controls.email) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Job title</mat-label>
+      <input matInput formControlName="designation">
+      <mat-error>{{ fieldError(form.controls.designation) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Department</mat-label>
+      <mat-select formControlName="departmentId">
+        @for (department of data.departments; track department.id) {
+          <mat-option [value]="department.id">{{ department.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ fieldError(form.controls.departmentId) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        @for (role of data.roles; track role.name) {
+          <mat-option [value]="role.name">{{ roleLabels[role.name] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Manager</mat-label>
+      <mat-select formControlName="managerId">
+        <mat-option [value]="null">None</mat-option>
+        @for (manager of managers; track manager.id) {
+          <mat-option [value]="manager.id">{{ manager.fullName }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ fieldError(form.controls.managerId) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" floatLabel="always">
+      <mat-label>Joining date</mat-label>
+      <input matInput type="date" formControlName="joiningDate">
+      <mat-error>{{ fieldError(form.controls.joiningDate) }}</mat-error>
+    </mat-form-field>
+    @if (!isSelf) {
+      <mat-form-field class="full" appearance="outline">
+        <mat-label>{{ user ? 'New password (leave empty to keep the current one)' : 'Password' }}</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="new-password">
+        <mat-hint>At least 8 characters with a letter and a digit</mat-hint>
+        <mat-error>{{ fieldError(form.controls.password) }}</mat-error>
+      </mat-form-field>
+      @if (user) {
+        <mat-checkbox class="full" formControlName="active">Active: this person can sign in</mat-checkbox>
+      }
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancel</button>
+    <button matButton="filled" type="submit" [disabled]="saving()">Save employee</button>
+  </mat-dialog-actions>
+</form>

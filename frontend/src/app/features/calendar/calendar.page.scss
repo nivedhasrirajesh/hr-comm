@@ -1,0 +1,24 @@
+/* On small screens the selected day comes directly after the calendar. */
+.layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1200px) {
+  .layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .holidays { grid-column: 1; }
+}
+
+.day { display: grid; gap: 1rem; }
+.day h2 { font-size: 1.375rem; }
+.day ul { display: grid; gap: .6rem; }
+.entry {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem;
+  padding: .7rem .5rem .7rem .85rem; border-radius: 9px; background: var(--note-tint, var(--page));
+  .prose { margin-top: .3rem; }
+  .muted { color: #46524f; }
+}
+.entry.public { background: var(--brand-tint); }
+.entry.optional { background: var(--warn-tint); }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
+.head mat-form-field { max-width: 320px; }
+.rows > li { display: flex; align-items: center; gap: 1rem; }
+.text { flex: 1; display: grid; gap: .25rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }

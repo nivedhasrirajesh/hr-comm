@@ -1,0 +1,57 @@
+@if (!embedded()) {
+  <app-page-header heading="Resignation" text="Submit a request and follow every review step." />
+}
+
+<app-state [loading]="loader.loading()" [hasData]="!!loader.data()" [error]="loader.error()" (retry)="loader.reload()">
+  <div class="stack">
+    @if (canSubmit()) {
+      <section class="card">
+        <h2 class="mb-3">New request</h2>
+        <form #directive="ngForm" class="form-grid" [formGroup]="form" (ngSubmit)="submit(directive)">
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <mat-form-field class="full" appearance="outline">
+            <mat-label>Reason</mat-label>
+            <textarea matInput rows="5" formControlName="reason"></textarea>
+            <mat-error>{{ fieldError(form.controls.reason) }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Resignation date</mat-label>
+            <input matInput type="date" formControlName="resignationDate" [min]="today">
+            <mat-error>{{ fieldError(form.controls.resignationDate) }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Proposed last working day</mat-label>
+            <input matInput type="date" formControlName="lastWorkingDay" [min]="form.controls.resignationDate.value">
+            <mat-error>{{ fieldError(form.controls.lastWorkingDay) }}</mat-error>
+          </mat-form-field>
+          @if (shortNotice()) {
+            <p class="full hint" role="status">
+              This is shorter than the standard notice period of {{ noticeDays }} days. You can still submit it, and the reviewers will decide.
+            </p>
+          }
+          <div class="full"><button matButton="filled" type="submit" [disabled]="saving()">Submit resignation</button></div>
+        </form>
+      </section>
+    }
+
+    @for (item of loader.data(); track item.id) {
+      <section class="card request">
+        <div>
+          <div class="heading">
+            <h2>Request from {{ item.submittedAt | date: 'd MMMM y' }}</h2>
+            <app-status [label]="status[item.status]" />
+          </div>
+          <dl>
+            <div><dt>Resignation date</dt><dd>{{ item.resignationDate | date: 'd MMMM y' }}</dd></div>
+            <div><dt>Proposed last working day</dt><dd>{{ item.lastWorkingDay | date: 'd MMMM y' }}</dd></div>
+            <div class="wide"><dt>Reason</dt><dd class="prose">{{ item.reason }}</dd></div>
+          </dl>
+          @if (item.status === 'APPROVED' && item.lastWorkingDay >= today) {
+            <p class="muted small mt-3">You can sign in until the end of your last working day.</p>
+          }
+        </div>
+        <app-approval-timeline [resignation]="item" />
+      </section>
+    }
+  </div>
+</app-state>
