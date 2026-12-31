@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormGroupDirective, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -33,6 +33,7 @@ export class MyResignation {
 
   /** True inside the review page, which has its own title. */
   readonly embedded = input(false);
+  readonly submitted = output<void>();
 
   protected readonly loader = createLoader(() => this.api.resignations(true));
   protected readonly status = RESIGNATION_STATUS;
@@ -70,6 +71,7 @@ export class MyResignation {
         directive.resetForm();
         this.toast.success('Your resignation request was submitted');
         this.loader.reload();
+        this.submitted.emit();
       },
       error: (problem) => {
         this.saving.set(false);

@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup } from '@angular/forms';
 import { buildSteps } from '../features/resignation/approval-timeline';
+import { attentionOf } from '../features/admin/attention';
 import { eventDays } from '../features/calendar/calendar-entries';
 import { addDays, daysBetween, monthCells, todayIso } from './dates';
 import { applyServerErrors, isReady, notInPast, requiredText } from './errors';
-import { CompanyEvent, Resignation } from './models';
+import { CompanyEvent, Resignation, User } from './models';
 
 describe('dates', () => {
   it('adds days across months, leap days and clock changes', () => {
@@ -27,6 +28,21 @@ describe('calendar', () => {
     expect(days('2026-01-30T10:00:00', '2026-01-30T12:00:00')).toEqual(['2026-01-30']);
     expect(days('2026-01-30T10:00:00', '2026-02-01T12:00:00')).toEqual(['2026-01-30', '2026-01-31', '2026-02-01']);
     expect(days('2026-01-30T18:00:00', '2026-01-31T00:00:00')).toEqual(['2026-01-30']);
+  });
+});
+
+describe('employees who need attention', () => {
+  const user = (lastWorkingDay: string | null, resetRequestedAt: string | null = null, active = true) =>
+    ({ lastWorkingDay, resetRequestedAt, active }) as User;
+
+  it('highlights password requests and last days less than a week away', () => {
+    const today = '2026-12-30';
+    expect(attentionOf(user('2027-01-05'), today)).toBe('leaving');
+    expect(attentionOf(user('2026-12-30'), today)).toBe('leaving');
+    expect(attentionOf(user('2027-01-06'), today)).toBeNull();
+    expect(attentionOf(user(null), today)).toBeNull();
+    expect(attentionOf(user('2027-01-01', '2026-12-29T10:00:00'), today)).toBe('password');
+    expect(attentionOf(user('2027-01-01', '2026-12-29T10:00:00', false), today)).toBeNull();
   });
 });
 

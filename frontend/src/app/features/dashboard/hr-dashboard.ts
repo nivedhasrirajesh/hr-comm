@@ -30,7 +30,7 @@ const STATUS_ORDER: ResignationStatus[] = ['PENDING_MANAGER', 'PENDING_HR', 'APP
           </div>
           <div class="col-12 col-sm-6 col-xl-3">
             <app-summary-card label="Pending resignations" icon="assignment" link="/resignation" [value]="data.pendingResignationCount"
-                              [note]="data.resignationSummary.PENDING_HR + ' waiting for HR'" />
+                              note="Waiting for your review" />
           </div>
           <div class="col-12 col-sm-6 col-xl-3">
             <app-summary-card label="Announcements" icon="campaign" link="/announcements" [value]="data.activeAnnouncementCount" note="Active now" />

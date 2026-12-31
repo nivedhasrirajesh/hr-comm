@@ -28,10 +28,14 @@
         </thead>
         <tbody>
           @for (user of users(); track user.id) {
-            <tr>
+            <tr [class]="attentionOf(user, today)">
               <td class="person">
                 <strong>{{ user.fullName }}</strong>
                 <span class="muted small">{{ user.employeeCode }}, {{ user.email }}</span>
+                <span class="flags">
+                  @if (user.active && user.resetRequestedAt) { <app-status [label]="passwordRequest" /> }
+                  @if (isLeavingSoon(user, today)) { <app-status [label]="{ text: 'Last working day: ' + (user.lastWorkingDay | date: 'd MMM'), tone: 'info' }" /> }
+                </span>
               </td>
               <td data-label="Department"><span>{{ user.departmentName }}<br><span class="muted small">{{ user.designation }}</span></span></td>
               <td data-label="Role">{{ roleLabels[user.role] }}</td>

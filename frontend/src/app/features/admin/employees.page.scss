@@ -6,6 +6,12 @@ th { text-align: left; font-size: .875rem; font-weight: 600; color: var(--ink-so
 td { padding: .7rem .75rem; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--page); }
+/* People who need attention: a password request stands out more than a coming last working day. */
+tbody tr.password, tbody tr.password:hover { background: #fff8e8; box-shadow: inset 4px 0 0 var(--accent); }
+tbody tr.leaving, tbody tr.leaving:hover { background: #f3f9f8; box-shadow: inset 4px 0 0 #9cc7c2; }
+tr.password td:first-child, tr.leaving td:first-child { padding-left: 1rem; }
+.flags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.flags:has(app-status) { margin-top: .35rem; }
 th:first-child, td:first-child { padding-left: .5rem; }
 .person strong { display: block; font-weight: 650; }
 .action { text-align: right; padding-right: 0; }
@@ -21,6 +27,8 @@ th:first-child, td:first-child { padding-left: .5rem; }
   tbody tr:hover { background: none; }
   td { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border: 0; text-align: right; }
   td:first-child { padding-left: 0; }
+  tr.password, tr.leaving { padding-inline: 1rem .5rem; }
+  tr.password td:first-child, tr.leaving td:first-child { padding-left: 0; }
   td[data-label]::before { content: attr(data-label); color: var(--ink-soft); font-size: .875rem; }
   .person { display: block; text-align: left; padding-right: 3rem; }
   .action { position: absolute; top: .5rem; right: 0; }

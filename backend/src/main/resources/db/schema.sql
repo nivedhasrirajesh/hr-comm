@@ -179,3 +179,13 @@ CREATE TABLE IF NOT EXISTS offboardings (
     CONSTRAINT uk_offboardings_resignation UNIQUE (resignation_id),
     CONSTRAINT fk_offboardings_resignation FOREIGN KEY (resignation_id) REFERENCES resignations (id)
 );
+
+-- Employees who forgot their password. The row disappears when they can sign in again.
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT      NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    CONSTRAINT uk_password_reset_requests_user UNIQUE (user_id),
+    CONSTRAINT fk_password_reset_requests_user FOREIGN KEY (user_id) REFERENCES users (id)
+);

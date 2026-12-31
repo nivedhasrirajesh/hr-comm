@@ -11,6 +11,7 @@ erDiagram
     users ||--o{ notifications : receives
     users ||--o{ chat_history : asks
     users ||--o{ calendar_notes : writes
+    users ||--o| password_reset_requests : asks
 
     roles {
         bigint id PK
@@ -106,6 +107,10 @@ erDiagram
     offboardings {
         bigint id PK
         bigint resignation_id FK
+    }
+    password_reset_requests {
+        bigint id PK
+        bigint user_id FK
     }
     chat_history {
         bigint id PK

@@ -27,7 +27,7 @@ public class DashboardController {
 
     @GetMapping("/hr")
     @PreAuthorize("hasRole('HR_ADMIN')")
-    public HrDashboardResponse getHr() {
-        return dashboardService.getHrDashboard();
+    public HrDashboardResponse getHr(@AuthenticationPrincipal CurrentUser user) {
+        return dashboardService.getHrDashboard(user);
     }
 }

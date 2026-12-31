@@ -4,11 +4,16 @@ import com.hrcommunication.dto.UserDtos.DepartmentResponse;
 import com.hrcommunication.dto.UserDtos.RoleResponse;
 import com.hrcommunication.dto.UserDtos.UserRequest;
 import com.hrcommunication.dto.UserDtos.UserResponse;
+import com.hrcommunication.entity.PasswordResetRequest;
+import com.hrcommunication.entity.Resignation;
+import com.hrcommunication.entity.ResignationStatus;
 import com.hrcommunication.entity.RoleName;
 import com.hrcommunication.entity.User;
 import com.hrcommunication.exception.ApiException;
 import com.hrcommunication.mapper.UserMapper;
 import com.hrcommunication.repository.DepartmentRepository;
+import com.hrcommunication.repository.PasswordResetRequestRepository;
+import com.hrcommunication.repository.ResignationRepository;
 import com.hrcommunication.repository.RoleRepository;
 import com.hrcommunication.repository.UserRepository;
 import com.hrcommunication.util.Texts;
@@ -18,8 +23,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -29,12 +38,22 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final DepartmentRepository departmentRepository;
+    private final ResignationRepository resignationRepository;
+    private final PasswordResetRequestRepository resetRequestRepository;
     private final ResignationService resignationService;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
-        return userRepository.findAllByOrderByFullName().stream().map(UserMapper::toResponse).toList();
+        Map<Long, LocalDateTime> resetRequests = resetRequestRepository.findAll().stream()
+                .collect(Collectors.toMap(r -> r.getUser().getId(), PasswordResetRequest::getCreatedAt));
+        Map<Long, LocalDate> lastWorkingDays = resignationRepository
+                .findByStatusAndLastWorkingDayGreaterThanEqual(ResignationStatus.APPROVED, LocalDate.now()).stream()
+                .collect(Collectors.toMap(r -> r.getEmployee().getId(), Resignation::getLastWorkingDay, (a, b) -> b));
+        return userRepository.findAllByOrderByFullName().stream()
+                .map(user -> UserMapper.toResponse(user, resetRequests.get(user.getId()),
+                        lastWorkingDays.get(user.getId())))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -78,6 +97,7 @@ public class UserService {
         if (Texts.emptyToNull(request.password()) != null) {
             setPassword(user, request.password());
             user.setTokenVersion(user.getTokenVersion() + 1);
+            resetRequestRepository.deleteByUserId(id);
         }
         if (user.getManager() == null) {
             resignationService.moveToHrReview(user);

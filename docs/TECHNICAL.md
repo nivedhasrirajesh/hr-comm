@@ -58,6 +58,7 @@ stateDiagram-v2
 - When the last working day of an approved request has passed, the account is deactivated within about a minute. Nothing is deleted. HR gets a notification, which also asks for a new manager when the person had a team. Waiting requests of that team move to HR.
 - HR can activate the account again on the Employees page. `offboardings` remembers that access ended once, so the account then stays active.
 - The only active HR administrator keeps access until there is a second one.
+- The HR dashboard counts a request as pending only when that HR administrator can decide it. Requests that still wait for a manager are visible in the summary and under "All requests".
 - If HR removes the manager of an employee, a waiting request moves to HR.
 - A manager who still has active team members cannot be deactivated or given another role.
 - A notice period shorter than 30 days shows a warning but is allowed, because the date is a proposal.
@@ -119,6 +120,13 @@ With Docker and Ollama on the same computer, set `AI_BASE_URL=http://host.docker
 ## Notifications
 
 New events, announcements that start, resignation decisions, ended access and password reset requests create an in-app notification. The bell refreshes every minute. When `MAIL_ENABLED` is `true`, the same text is sent by email after the database commit. Set the `SMTP_*` variables to use a real mail server.
+
+## Employees who need attention
+
+The Employees page shows these people first, with a highlight:
+
+- **Password reset requested:** stays until HR sets a new password, or until the person signs in or changes the password. It does not depend on the notification.
+- **Last working day less than a week away:** from an approved resignation.
 
 ## Security
 

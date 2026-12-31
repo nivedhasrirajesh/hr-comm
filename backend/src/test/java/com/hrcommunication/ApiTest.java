@@ -307,6 +307,58 @@ class ApiTest {
         assertThat(get("/api/notifications", tokenOf(HR)).body().toString()).containsOnlyOnce("Password reset request");
     }
 
+    private int pendingForHr(String code) throws Exception {
+        return get("/api/dashboard/hr", tokenOf(code)).body().get("pendingResignationCount").asInt();
+    }
+
+    @Test
+    void hrOnlyCountsRequestsThatWaitForHr() throws Exception {
+        assertThat(pendingForHr(HR)).isEqualTo(1);
+        long id = post("/api/resignation", tokenOf(EMPLOYEE), resignation()).body().get("id").asLong();
+        assertThat(pendingForHr(HR)).as("still with the manager").isEqualTo(1);
+        put("/api/resignation/approve", tokenOf(MANAGER), Map.of("resignationId", id));
+        assertThat(pendingForHr(HR)).as("approved by the manager").isEqualTo(2);
+        post("/api/resignation", tokenOf("EMP006"), resignation());
+        assertThat(pendingForHr(HR)).as("no manager").isEqualTo(3);
+        post("/api/resignation", tokenOf(HR), resignation());
+        assertThat(pendingForHr(HR)).as("the own request does not count").isEqualTo(3);
+        assertThat(pendingForHr("HR002")).isEqualTo(4);
+    }
+
+    private boolean hasResetRequest(String code) throws Exception {
+        return !person(code).get("resetRequestedAt").isNull();
+    }
+
+    @Test
+    void passwordRequestsStayVisibleUntilTheyAreSolved() throws Exception {
+        Map<String, String> asked = Map.of("identifier", EMPLOYEE);
+        assertThat(hasResetRequest(EMPLOYEE)).isFalse();
+        post("/api/auth/forgot-password", null, asked);
+        post("/api/auth/forgot-password", null, asked);
+        put("/api/notifications/read-all", tokenOf(HR), null);
+        assertThat(hasResetRequest(EMPLOYEE)).isTrue();
+        assertThat(hasResetRequest("EMP002")).isFalse();
+        login(EMPLOYEE, "still-wrong");
+        activate(EMPLOYEE);
+        assertThat(hasResetRequest(EMPLOYEE)).as("other changes do not solve it").isTrue();
+
+        Map<String, Object> request = json.convertValue(person(EMPLOYEE), HashMap.class);
+        request.put("password", "Brandnew2026");
+        assertThat(put("/api/users/4", tokenOf(HR), request).status()).isEqualTo(200);
+        assertThat(hasResetRequest(EMPLOYEE)).isFalse();
+
+        post("/api/auth/forgot-password", null, asked);
+        assertThat(hasResetRequest(EMPLOYEE)).isTrue();
+        assertThat(login(EMPLOYEE, "Brandnew2026").status()).isEqualTo(200);
+        assertThat(hasResetRequest(EMPLOYEE)).as("the person remembered the password").isFalse();
+    }
+
+    @Test
+    void hrSeesComingLastWorkingDays() throws Exception {
+        assertThat(person("EMP007").get("lastWorkingDay").asText()).isEqualTo(LocalDate.now().plusDays(15).toString());
+        assertThat(person("EMP002").get("lastWorkingDay").isNull()).as("not approved yet").isTrue();
+    }
+
     @Test
     void assistantAnswersApprovedTopicsAndHandlesTheRestSafely() throws Exception {
         String token = tokenOf(EMPLOYEE);
@@ -335,7 +387,7 @@ class ApiTest {
         assertThat(get("/api/dashboard", tokenOf(MANAGER)).body().get("pendingTeamRequests").asInt()).isEqualTo(1);
         JsonNode hr = get("/api/dashboard/hr", tokenOf(HR)).body();
         assertThat(hr.get("employeeCount").asInt()).isEqualTo(11);
-        assertThat(hr.get("pendingResignationCount").asInt()).isEqualTo(2);
+        assertThat(hr.get("pendingResignationCount").asInt()).isEqualTo(1);
         assertThat(hr.get("recentActivity")).hasSize(6);
     }
 

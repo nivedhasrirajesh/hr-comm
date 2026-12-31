@@ -59,12 +59,13 @@ public class DashboardService {
                 thoughtService.findToday().orElse(null), resignation, pendingTeamRequests);
     }
 
-    public HrDashboardResponse getHrDashboard() {
+    public HrDashboardResponse getHrDashboard(CurrentUser user) {
         Map<ResignationStatus, Long> summary = new EnumMap<>(ResignationStatus.class);
         for (ResignationStatus status : ResignationStatus.values()) {
             summary.put(status, resignationRepository.countByStatus(status));
         }
-        long pending = summary.get(ResignationStatus.PENDING_MANAGER) + summary.get(ResignationStatus.PENDING_HR);
+        // Only what this administrator can decide now. Requests that still wait for a manager are in the summary.
+        long pending = resignationRepository.countByStatusAndEmployeeIdNot(ResignationStatus.PENDING_HR, user.id());
         return new HrDashboardResponse(userRepository.countByActiveTrue(), eventService.findUpcoming().size(), pending,
                 announcementService.findActive().size(), summary, recentActivity());
     }

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -8,6 +9,7 @@ import { MatInput } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { todayIso } from '../../core/dates';
 import { createLoader } from '../../core/loader';
 import { RoleName, User } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -16,11 +18,12 @@ import { ROLE_LABELS } from '../../shared/labels';
 import { PageHeader } from '../../shared/page-header';
 import { StateView } from '../../shared/state-view';
 import { StatusChip } from '../../shared/status-chip';
+import { attentionOf, byAttention, isLeavingSoon } from './attention';
 import { EmployeeDialog, EmployeeDialogData } from './employee.dialog';
 
 @Component({
   imports: [
-    FormsModule, ItemActions, MatButton, MatFormFieldModule, MatIcon, MatInput, MatSelectModule, PageHeader, StateView,
+    DatePipe, FormsModule, ItemActions, MatButton, MatFormFieldModule, MatIcon, MatInput, MatSelectModule, PageHeader, StateView,
     StatusChip,
   ],
   templateUrl: './employees.page.html',
@@ -38,13 +41,19 @@ export class EmployeesPage {
   protected readonly active = { text: 'Active', tone: 'good' } as const;
   protected readonly inactive = { text: 'Inactive', tone: 'neutral' } as const;
 
+  protected readonly today = todayIso();
+  protected readonly attentionOf = attentionOf;
+  protected readonly isLeavingSoon = isLeavingSoon;
+  protected readonly passwordRequest = { text: 'Password reset requested', tone: 'warn' } as const;
+
   protected readonly search = signal('');
   protected readonly role = signal<RoleName | ''>('');
   protected readonly users = computed(() => {
     const text = this.search().trim().toLowerCase();
     return (this.loader.data()?.users ?? []).filter((user) =>
       (!this.role() || user.role === this.role())
-      && `${user.fullName} ${user.employeeCode} ${user.email} ${user.designation} ${user.departmentName}`.toLowerCase().includes(text));
+      && `${user.fullName} ${user.employeeCode} ${user.email} ${user.designation} ${user.departmentName}`.toLowerCase().includes(text))
+      .sort(byAttention(this.today));
   });
 
   protected edit(user?: User): void {

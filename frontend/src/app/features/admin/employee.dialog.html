@@ -2,6 +2,9 @@
 <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
   <mat-dialog-content class="form-content form-grid">
     @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+    @if (user?.resetRequestedAt && !isSelf) {
+      <p class="full hint mb-3">{{ user?.fullName }} forgot the password. Check that the request is really from this person, then enter a new password below.</p>
+    }
     <mat-form-field appearance="outline">
       <mat-label>Full name</mat-label>
       <input matInput formControlName="fullName">

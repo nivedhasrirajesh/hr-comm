@@ -15,6 +15,10 @@ export interface User {
   managerId: number | null;
   managerName: string | null;
   active: boolean;
+  /** Set while HR still has to give this person a new password. */
+  resetRequestedAt: string | null;
+  /** The coming last working day of an approved resignation. */
+  lastWorkingDay: string | null;
 }
 
 export interface UserRequest {

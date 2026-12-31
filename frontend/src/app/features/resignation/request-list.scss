@@ -1,0 +1,32 @@
+.list { padding: 0; overflow: hidden; }
+.list > li + li { border-top: 1px solid var(--line); }
+
+summary {
+  display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) 10rem 9rem 24px; align-items: center; gap: 1rem;
+  padding: .7rem 1.25rem; list-style: none; cursor: pointer;
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: var(--page); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  strong { font-weight: 650; margin-right: .5rem; }
+  mat-icon { color: var(--ink-soft); transition: transform .2s; }
+}
+details[open] > summary { background: var(--page); }
+details[open] > summary mat-icon { transform: rotate(180deg); }
+.request { padding: 1rem 1.25rem 1.5rem; }
+dl { margin-top: 0; }
+
+@media (max-width: 767px) {
+  summary {
+    grid-template-columns: minmax(0, 1fr) auto 24px; gap: .15rem .75rem; padding: .7rem 1rem;
+    grid-template-areas: 'name state icon' 'day state icon';
+  }
+  .name { grid-area: name; }
+  .day { grid-area: day; }
+  .state { grid-area: state; }
+  .department { display: none; }
+  summary mat-icon { grid-area: icon; }
+  .request { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  summary mat-icon { transition: none; }
+}

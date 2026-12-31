@@ -40,7 +40,12 @@ public interface ResignationRepository extends JpaRepository<Resignation, Long> 
 
     long countByStatus(ResignationStatus status);
 
+    long countByStatusAndEmployeeIdNot(ResignationStatus status, Long employeeId);
+
     long countByStatusAndEmployeeManagerId(ResignationStatus status, Long managerId);
+
+    @EntityGraph(attributePaths = "employee")
+    List<Resignation> findByStatusAndLastWorkingDayGreaterThanEqual(ResignationStatus status, LocalDate day);
 
     /** Holds the row until the transaction ends, so a request cannot be decided twice. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

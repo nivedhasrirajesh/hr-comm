@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public final class UserDtos {
 
@@ -34,9 +35,11 @@ public final class UserDtos {
             String password) {
     }
 
+    /** The last two values are only filled in the employee list of HR. */
     public record UserResponse(Long id, String employeeCode, String fullName, String email, String designation,
                                LocalDate joiningDate, RoleName role, Long departmentId, String departmentName,
-                               Long managerId, String managerName, boolean active) {
+                               Long managerId, String managerName, boolean active,
+                               LocalDateTime resetRequestedAt, LocalDate lastWorkingDay) {
     }
 
     public record DepartmentResponse(Long id, String name) {

@@ -5,11 +5,13 @@ import com.hrcommunication.dto.AuthDtos.LoginRequest;
 import com.hrcommunication.dto.AuthDtos.LoginResponse;
 import com.hrcommunication.dto.UserDtos.UserResponse;
 import com.hrcommunication.entity.NotificationType;
+import com.hrcommunication.entity.PasswordResetRequest;
 import com.hrcommunication.entity.User;
 import com.hrcommunication.exception.ApiException;
 import com.hrcommunication.mapper.UserMapper;
 import com.hrcommunication.notification.NotificationService;
 import com.hrcommunication.repository.NotificationRepository;
+import com.hrcommunication.repository.PasswordResetRequestRepository;
 import com.hrcommunication.repository.UserRepository;
 import com.hrcommunication.security.JwtService;
 import com.hrcommunication.util.Texts;
@@ -25,6 +27,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
+    private final PasswordResetRequestRepository resetRequestRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -32,17 +35,18 @@ public class AuthService {
     private final String unusedHash;
 
     public AuthService(UserRepository userRepository, NotificationRepository notificationRepository,
-                       NotificationService notificationService, PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       PasswordResetRequestRepository resetRequestRepository, NotificationService notificationService,
+                       PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.notificationRepository = notificationRepository;
+        this.resetRequestRepository = resetRequestRepository;
         this.notificationService = notificationService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.unusedHash = passwordEncoder.encode("no-such-user");
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
         Optional<User> user = findByIdentifier(request.identifier());
         String hash = user.map(User::getPasswordHash).orElse(unusedHash);
@@ -50,6 +54,8 @@ public class AuthService {
         if (user.isEmpty() || !passwordMatches || !user.get().isActive()) {
             throw ApiException.unauthorized("The employee ID, email or password is not correct.");
         }
+        // Whoever can sign in no longer needs a new password.
+        resetRequestRepository.deleteByUserId(user.get().getId());
         return new LoginResponse(jwtService.createToken(user.get()), UserMapper.toResponse(user.get()));
     }
 
@@ -62,6 +68,12 @@ public class AuthService {
     @Transactional
     public void requestPasswordReset(String identifier) {
         findByIdentifier(identifier).filter(User::isActive).ifPresent(user -> {
+            userRepository.findByIdForUpdate(user.getId());
+            if (!resetRequestRepository.existsByUserId(user.getId())) {
+                PasswordResetRequest request = new PasswordResetRequest();
+                request.setUser(user);
+                resetRequestRepository.save(request);
+            }
             String message = "%s (%s) asked for a password reset. Check who is asking before you set a new password."
                     .formatted(user.getFullName(), user.getEmployeeCode());
             if (!notificationRepository.existsByTypeAndMessageAndReadFalse(NotificationType.ACCOUNT, message)) {
